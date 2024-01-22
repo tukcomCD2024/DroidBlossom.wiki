@@ -1,1 +1,2 @@
-Welcome to the DroidBlossom wiki!
+DroidBlossom GitHub Wiki에 오신걸 환영합니다.
+프로젝트를 진행하면서 연구했던 내용이나 프로젝트 전반의 문제 상황과 그 문제를 해결하는 과정을 기술하는 공간입니다.
