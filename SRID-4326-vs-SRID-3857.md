@@ -18,6 +18,29 @@ Mysql에서 공간 정보 저장을 위해 Point, Line, Polygon, Geometry들을 
 
 ST_Contains(a, b)는 a가 더 큰 다각형이고 b가 그 다각형 안에 포함되는지를 확인해주는 함수입니다.
 
+인덱스를 걸었을 때와 안 걸었을 때 성능 차이가 엄청납니다.
+2초 ~ 3초 정도 걸리던 쿼리가 20밀리초 안쪽으로 줄어들었습니다. Mysql에서 explain을 붙여서 결과를 보면 ALL에서 range(인덱스 사용)로 변한 것을 볼 수 있습니다.
+
+인덱스 있을 때 쿼리 플랜
+
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/14597204-76ce-4441-b4b8-ab2ca7c5cbab width=50% height=50%>
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/fcd04f49-164f-48b0-885c-b05eba212928 width=50% height=50%>
+
+인덱스 없을 때 쿼리 플랜
+
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/833b72c2-4584-44a7-9f14-ac8917341756 width=50% height=50%>
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/75359265-69a1-49c6-9e7d-d72038e233e0 width=50% height=50%>
+
+인덱스 있을 때 속도
+
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/71688340-998a-4564-92c0-1f9a35c4cc78 width=50% height=50%>
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/cb82b8ee-30f8-4a16-9160-15c56b7ae21f width=50% height=50%>
+
+인덱스 제거 후 속도
+
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/c6fe9e48-c8f2-467c-a256-9adb06c096de width=50% height=50%>
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/101cc07e-aa3d-46c2-9f31-97d01f7dd3f0 width=50% height=50%>
+
 ## 3. SRID 3857 vs SRID 4326 - 사각형을 구할 때 문제
 특정 좌표를 기준으로 반경 3km 원을 둘러싸는 사각형을 구하는 엔드포인트가 존재합니다. 이때 SRID 4326으로 특정 좌표를 기준으로 3km 원을 감싸는 사각형을 계산했을 때 오차가 발생합니다.
 지구가 구면체이기에 위도에 따라서 경도 1도에 해당하는 거리가 달라집니다. 그래서 SRID 4326은 사각형을 구하는 방식이 조금 다릅니다. 구면체이기 때문에 위도에 따른 경도의 변화를 고려해서 계산해야 합니다.(Real Mysql 2편 244p 참조) SRID 3857은 손쉽게 사각형을 구할 수 있습니다. SRID 4326의 사각형을 구했을 때 서로 다른 사각형이 구해집니다.
