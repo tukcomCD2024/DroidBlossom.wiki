@@ -1,0 +1,236 @@
+캡슐의 위치 저장을 위해 Mysql의 Point 타입을 사용해야 했습니다. 그래서 관련 리서치를 하면서 고려해야 할 부분을 적어보려합니다.(공간 정보가 주된 기능이고 성능이 중요하다면 무조건 Postgresql입니다.)
+
+***
+
+SRID 4326 - 지리 좌표계, 위도와 경도로 구성된 좌표계입니다. 또한 값의 단위가 각도이기에 어떤 위치에서 지구 중심에서 각도 또한 고려한다고 볼 수 있습니다.
+
+SRID 3857 - 투영 좌표계, 지구 구체를 평면으로 투영해서 만든 좌표계입니다. 값의 단위는 미터 단위입니다. 값의 단위는 경도와 위도로 구성되어 있습니다.(**순서 주의**)
+
+### 1. SRID를 명시해야 합니다.
+Table을 만들 때, 공간 함수를 쓸 때 SRID를 명시해줘야 합니다. 그래야 내가 원하는 정보를 공간 함수를 통해 계산할 수 있습니다. 기본적으로 SRID가 명시되어 있지 않으면 SRID 0이 되기에 사용할 SRID를 명시해야 합니다.
+
+
+### 2. Spatial Index는 필수로 걸어야 할 것 같습니다.
+
+Mysql에서 공간 정보 저장을 위해 Point, Line, Polygon, Geometry들을 사용합니다. 이때 이러한 도형들을 감싸는 최소 사각형이 있는데 이러한 사각형의 크기에 따라 계층적으로 구성한 것이 R-Tree를 사용한 Spatial Index입니다. 이 Spatil Index는 Mysql에서 ST_Cotains(), ST_Within() 등과 같은 함수의 사용에 인덱스를 이용합니다. 함수의 사용법은 다음과 같습니다.
+
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/67725006-c6b5-4e54-96e3-4d58d7cb2287 width=50% height=50%>
+
+ST_Contains(a, b)는 a가 더 큰 다각형이고 b가 그 다각형 안에 포함되는지를 확인해주는 함수입니다.
+
+### 3. SRID 3857 vs SRID 4326 - 정사각형을 구할 때 문제
+특정 좌표를 기준으로 반경 3km 원을 둘러싸는 사각형을 구하는 엔드포인트가 존재합니다. 이때 SRID 4326으로 특정 좌표를 기준으로 3km 원을 감싸는 사각형을 계산했을 때 오차가 발생합니다.
+지구가 구면체이기에 위도에 따라서 경도 1도에 해당하는 거리가 달라집니다. 그래서 SRID 4326은 사각형을 구하는 방식이 조금 다릅니다. 구면체이기 때문에 위도에 따른 경도의 변화를 고려해서 계산해야합니다.(Real Mysql 2편 244p 참조) SRID 3857은 손쉽게 사각형을 구할 수 있습니다. SRID 4326의 사각형을 구했을 때 서로 다른 사각형이 구해집니다.
+
+_SRID 4326_
+```java
+private static final double KM_TO_DEGREE =  1 / 110.574;
+private Polygon getDistanceMBR4326(Point p, double distance) {
+        double x = p.getX();
+        double y = p.getY();
+
+        double v_deltaLon = distance / Math.abs(Math.cos(Math.toRadians(y)) * 111.32);
+        double v_Lat1 = y - (distance * KM_TO_DEGREE);
+        double v_Lat2 = y + (distance * KM_TO_DEGREE);
+        double v_Lon1 = x - v_deltaLon;
+        double v_Lon2 = x + v_deltaLon;
+
+        return geometryFactory4326.createPolygon(new Coordinate[]{
+            new Coordinate(v_Lon1, v_Lat1),
+            new Coordinate(v_Lon2, v_Lat1),
+            new Coordinate(v_Lon2, v_Lat2),
+            new Coordinate(v_Lon1, v_Lat2),
+            new Coordinate(v_Lon1, v_Lat1)
+        });
+    }
+```
+
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/21b2c40d-145f-4934-8416-e54745f2eac0 width=50% height=50%>
+
+
+_SRID 3857_
+```java
+private Polygon getDistanceMBR3857(Point p, double distance) {
+        double x = p.getX();
+        double y = p.getY();
+
+        double minX = x - distance * 1000;
+        double minY = y - distance * 1000;
+        double maxX = x + distance * 1000;
+        double maxY = y + distance * 1000;
+
+        return geometryFactory3857.createPolygon(new Coordinate[]{
+            new Coordinate(minX, minY),
+            new Coordinate(maxX, minY),
+            new Coordinate(maxX, maxY),
+            new Coordinate(minX, maxY),
+            new Coordinate(minX, minY)
+        });
+    }
+```
+
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/2b22192d-7cf7-4b34-9029-85b9581e607f width=50% height=50%>
+
+## 4. SRID 3857 vs SRID 4326 - 성능 문제
+### DB에서 성능 체크
+Real Mysql 2에서 테스트한 성능 주의 사항으로는 SRID 4326과 SRID 3857로 100만 번 소요 시간을 측정했을 때 약 3배 정도 SRID 3857이 빠른 성능을 보였다고 합니다.
+그래서 직접 100만개의 데이터를 넣어두고 실험을 해봤습니다.
+[데이터 생성 코드](https://colab.research.google.com/drive/1LItqybipsCDt3uNj57imQ6JmIvBlAlsZ?usp=sharing)
+```sql
+drop table if exists location3857;
+drop table if exists location4326;
+create table location3857
+(
+    id       bigint       not null auto_increment,
+    name     varchar(255) not null,
+    location POINT SRID 3857 not null,
+    primary key (id)
+) engine=InnoDB;
+create table location4326
+(
+    id       bigint       not null auto_increment,
+    name     varchar(255) not null,
+    location POINT SRID 4326 not null,
+    primary key (id)
+) engine=InnoDB;
+
+create spatial index location4326_location_idx on location4326(location);
+create spatial index location3857_location_idx on location3857(location);
+```
+
+```sql
+SET @g = 'POLYGON (( 37.52565696761596 127.0203875414764, 37.56839090772926 127.0203875414764, 37.52565696761596 127.07428645852356, 37.56839090772926 127.07428645852356, 37.52565696761596 127.0203875414764))'
+explain format=json SELECT id, name, ST_X(location) as x, ST_Y(location) as y
+        FROM location4326
+        WHERE ST_Contains(ST_PolygonFromText(@g, 4326), location);
+
+set @g = 'POLYGON ((14139844.861481423 4512632.073033471, 14145844.861481423 4512632.073033471, 14145844.861481423 4518632.073033471, 14139844.861481423 4518632.073033471, 14139844.861481423 4512632.073033471))'
+explain format=json SELECT id, name, ST_X(location) as x, ST_Y(location) as y
+FROM location3857
+WHERE ST_Contains(ST_PolygonFromText(@g, 3857), location)
+
+```
+
+```sql
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "27.89"
+    },
+    "table": {
+      "table_name": "location3857",
+      "access_type": "range",
+      "possible_keys": [
+        "location3857_location_idx"
+      ],
+      "key": "location3857_location_idx",
+      "used_key_parts": [
+        "location"
+      ],
+      "key_length": "34",
+      "rows_examined_per_scan": 40,
+      "rows_produced_per_join": 40,
+      "filtered": "100.00",
+      "cost_info": {
+        "read_cost": "23.89",
+        "eval_cost": "4.00",
+        "prefix_cost": "27.89",
+        "data_read_per_join": "40K"
+      },
+      "used_columns": [
+        "id",
+        "name",
+        "location"
+      ],
+      "attached_condition": "st_contains(<cache>(st_polygonfromtext((@`g`),3857)),`spatial`.`location3857`.`location`)"
+    }
+  }
+}
+```
+
+```sql
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "50.91"
+    },
+    "table": {
+      "table_name": "location4326",
+      "access_type": "range",
+      "possible_keys": [
+        "location4326_location_idx"
+      ],
+      "key": "location4326_location_idx",
+      "used_key_parts": [
+        "location"
+      ],
+      "key_length": "34",
+      "rows_examined_per_scan": 42,
+      "rows_produced_per_join": 42,
+      "filtered": "100.00",
+      "cost_info": {
+        "read_cost": "46.71",
+        "eval_cost": "4.20",
+        "prefix_cost": "50.91",
+        "data_read_per_join": "42K"
+      },
+      "used_columns": [
+        "id",
+        "name",
+        "location"
+      ],
+      "attached_condition": "st_contains(<cache>(st_polygonfromtext((@`g`),4326)),`spatial`.`location4326`.`location`)"
+    }
+  }
+}
+```
+
+같은 사각형으로 조정해서 쿼리를 날렸을 때 약 2배 정도 쿼리 코스트가 차이가 납니다. 만약 같은 사각형으로 조정하지 않으면 3배 정도 쿼리 코스트가 차이납니다.
+만약 SRID 4326 좌표계를 선택한다면 정확하게 계산하려면 SRID 4326 -> SRID 3857로 변환 후 사각형 계산 -> 해당 사각형을 다시 SRID 4326으로 변환해야 할 것 같습니다.
+
+## 애플리케이션에서 성능 체크
+저희는 안드로이드에서 SRID 4326 좌표를 받아서 처리를 해야합니다. 만약 SRID 3857을 처리해야 한다면 다음과 같은 방법으로 진행해야 합니다.
+
+1. 안드로이드로부터 현재 위치의 SRID 4326 좌표와 검색을 원하는 반경을 받는다.
+2. 해당 좌표로부터 SRID 3857 좌표계로 변환 후 반경 크기의 원을 감싸는 사각형을 구한다.
+3. Mysql에서 SRID 3857로 ST_Conatins 쿼리를 날려서 사각형 안에 포함되는 요소들을 추출한다.
+4. 추출한 요소의 좌표들을 다시 SRID 4326 좌표로 바꿔준다.
+
+SRID 4326 -> SRID 3857 -> SRID 4326과 같은 흐름으로 진행해야 했기에 단순히 Mysql에서 두 좌표계만의 성능을 비교할 순 없었습니다. 또한 아무래도 SRID 3857을 이용하게 되면 좌표 변환에 필요한 추가적인 코드와 라이브러리에 대한 학습이 필요합니다.(GeoTools, JTS 등)
+
+테스트에는 Jmeter를 이용했습니다.
+
+### 테스트 결과
+
+이 결과는 미리 각각의 엔드포인트에 3000개의 쓰레드 그룹으로 테스트한 후에 진행했습니다.
+
+_SRID 4326_
+
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/2f48778b-865a-470d-b9c0-d751b5e874b1 width=50% height=50%>
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/817fb4cb-67d0-40ca-aeb0-e355036ff4ea width=50% height=50%>
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/ab21684d-c37e-4030-adb7-ab4b5fd562c6 width=50% height=50%>
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/254910fb-9859-429a-8423-78faec4797e4 width=50% height=50%>
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/722626b4-610c-4957-bc0e-1d3d41983304 width=50% height=50%>
+
+_SRID 3857_
+
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/c179b711-ef2a-4ca0-804e-e89a5d72c723 width=50% height=50%>
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/96f68a5d-b08a-4d7f-9e8e-82f8dcd62545 width=50% height=50%>
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/71f1874f-9121-4882-9252-f70142be97f5 width=50% height=50%>
+<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/a54c3fc6-5141-4b86-8018-33a451d82ec6 width=50% height=50%>
+
+딱 DB에서 쿼리 코스트만큼 차이가 났습니다. 1000개 쓰레드 그룹으로 했을 때는 거의 차이가 없었습니다.
+
+## 최종 결과
+1. 적은 동시 사용자 수와 데이터 수가 적고 쿼리의 또 다른 조건에 의해 많이 필터링 되는 경우면 SRID 4326을 써도 무방할 것 같습니다.
+2. 많은 동시 사용자 수와 많은 데이터 수가 많다면 SRID 4326 -> SRID 3857 -> SRID 4326이 더 좋을 것 같습니다. (사실 이러면 그냥 Postgres 쓰는게 더 좋을 것 같습니다.)
+
+저희 팀은 어떤 좌표계를 쓸 지 아직 정하진 못한 상태입니다. 나름의 장단점이 존재하여 고민이 되는 부분입니다.
+
+이외에도 좌표계 관련해서 찾아보고 연구할 부분이 많았습니다.
+특히 도움이 많이 된 자료는 Real Mysql 1, 2편입니다.
+좌표계 변환 관련해서는 GeoTools, JTS 라이브러리를 찾아봤습니다.
+전체 코드는 여기 레포지토리 가시면 볼 수 있습니다.
+[예제 링크](https://github.com/seokho-1116/hibernate-spatial/tree/master)
