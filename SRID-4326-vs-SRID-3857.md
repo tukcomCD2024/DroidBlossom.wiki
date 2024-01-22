@@ -104,7 +104,27 @@ explain format=json SELECT id, name, ST_X(location) as x, ST_Y(location) as y
         FROM location4326
         WHERE ST_Contains(ST_PolygonFromText(@g, 4326), location);
 
-set @g = 'POLYGON ((14139844.861481423 4512632.073033471, 14145844.861481423 4512632.073033471, 14145844.861481423 4518632.073033471, 14139844.861481423 4518632.073033471, 14139844.861481423 4512632.073033471))'
+set @g = 'POLYGON ((14139844.861481423 4512632.073033471, 14145844.861481423 4512632.073033471, 14145844.861481423 4518632.073033471, 14139844.861481423 4518632.073033471, 14139844.861481423 4512632.저희 팀은 어떤 좌표계를 쓸지 아직 정하진 못한 상태입니다. 나름의 장단점이 존재하여 고민이 되는 부분입니다.
+
+이외에도 좌표계 관련해서 찾아보고 연구할 부분이 많았습니다. 특히 도움이 많이 된 자료는 Real Mysql 1, 2편입니다. 좌표계 변환 관련해서는 GeoTools, JTS 라이브러리를 찾아봤습니다. 전체 코드는 여기 레포지토리 가시면 볼 수 있습니다. 예제 링크
+
+ Add a custom footer
+￼
+Pages 2
+￼
+Home
+SRID 4326 vs SRID 3857
+1. SRID를 명시해야 합니다.
+2. Spatial Index는 필수로 걸어야 할 것 같습니다.
+3. SRID 3857 vs SRID 4326 - 사각형을 구할 때 문제
+4. SRID 3857 vs SRID 4326 - 성능 문제
+DB에서 성능 체크
+애플리케이션에서 성능 체크
+테스트 결과
+최종 결과
+ Add a custom sidebar
+Clone this wiki locally
+073033471))'
 explain format=json SELECT id, name, ST_X(location) as x, ST_Y(location) as y
 FROM location3857
 WHERE ST_Contains(ST_PolygonFromText(@g, 3857), location)
@@ -224,7 +244,7 @@ _SRID 3857_
 
 ## 최종 결과
 1. 적은 동시 사용자 수와 데이터 수가 적고 쿼리의 또 다른 조건에 의해 많이 필터링 되는 경우면 SRID 4326을 써도 무방할 것 같습니다.
-2. 많은 동시 사용자 수와 많은 데이터 수가 많다면 SRID 4326 -> SRID 3857 -> SRID 4326이 더 좋을 것 같습니다. (그냥 Postgres 쓰는 게 더 좋을 것 같습니다.)
+2. 많은 동시 사용자 수와 많은 데이터 수가 많다면 SRID 3857이 더 좋을 것 같습니다. (그냥 Postgres 쓰는 게 더 좋을 것 같습니다.)
 
 저희 팀은 어떤 좌표계를 쓸지 아직 정하진 못한 상태입니다. 나름의 장단점이 존재하여 고민이 되는 부분입니다.
 
