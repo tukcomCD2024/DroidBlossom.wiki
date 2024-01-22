@@ -252,4 +252,4 @@ _SRID 3857_
 특히 도움이 많이 된 자료는 Real Mysql 1, 2편입니다.
 좌표계 변환 관련해서는 GeoTools, JTS 라이브러리를 찾아봤습니다.
 전체 코드는 여기 레포지토리 가시면 볼 수 있습니다.
-[예제 링크](https://github.com/seokho-1116/hibernate-spatial/tree/master)
+[예제 링크](https://github.com/seokho-1116/spatial-test)
