@@ -17,7 +17,7 @@
 
 → 각 특징을 살펴보고 저희 프로젝트인 spring boot 3.1.1 , java 17, spring-boot-start-web 환경에서 가장 쉽고 간단하게 외부 API를 호출하는 방법은 RestTemplate를 사용하는 것이라 생각했습니다.
 
-### RestTemplate의 동작원리
+## RestTemplate의 동작원리
 
 
 <img width="716" alt="1" src="https://github.com/tukcomCD2024/DroidBlossom/assets/97604953/ad73e079-9a93-41ad-8bb7-88998d1d69a0">
