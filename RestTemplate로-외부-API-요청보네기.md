@@ -63,7 +63,7 @@
     - `setMaxConnTotal(MAX_CONNECTION_TOTAL)`는 풀이 가질 수 있는 최대 전체 커넥션 수를 설정합니다.
     - `setMaxConnPerRoute(MAX_CONNECTION_PER_ROUTE)`는 각 (IP + PORT) 당 커넥션 쓰레드 수에 대해 허용되는 최대 커넥션 수를 설정합니다. 이때 IP + PORT는 외부 서버의 IP와 Port를 의미합니다.
 - 하지만 HTTP 통신 과정에서 수행되는 유효 시간을 지정하지 않았기 때문에 이것만으로는 쓰레드를 완전히 가용하지 못합니다. 통신과정에서 너무 오래 소요되면 쓰래드 풀 내에서도 가용할 수 있는 쓰레드가 부족하게 됩니다.
-1. `clientHttpRequestFactory()` 메서드:
+2. `clientHttpRequestFactory()` 메서드:
     - `setConnectTimeout(CONNECTION_TIMEOUT)`는 클라이언트가 서버에 접속하기 위해 기다리는 최대 시간이다. 이는 네트워크 자체가 느릴 경우 제한할 수 있는 설정입니다.
     - `setConnectionRequestTimeout(CONNECTION_REQUEST_TIMEOUT)`는 만약 지정한 커넥션 풀이 모두 사용중일 경우에, 다른 가용할 수 있는 쓰레드를 대기 하기 위한 최대 시간을 설정 합니다.
 - 클라이언트와 서버가 통신이 이루어진 이후에 주의할 점은 서버에서 keep-alive 값을 내려주는 것 입니다. keep-alive를 설정하면 클라이언트와 서버와 통신할때 매번 커넥션을 맺기 위한 작업 없이 바로 데이터를 요청할 수 있습니다.
@@ -73,7 +73,7 @@
     - 연결 유지를 위해 일정 시간 동안 연결을 열어두어야 하기 때문에 일부 패킷 전송이 지연될 수 있습니다.
     - 서버측에선 커넥션을 종료했는데 클라이언트에서 해당 커넥션을 종료하지 않은 상황에 해당 커넥션을 다시 이용하려고 시도하는 경우 문제가 될 수 있습니다. → half-closed connection이라 일컫음
 - 따라서 클라이언트에서 자체적으로 유효시간을 해제해야 합니다.
-1. `httpClient()` 메서드:
+3. `httpClient()` 메서드:
     - `evictIdleConnections(TimeValue.ofSeconds(KEEP_ALIVE_SECONDS))`는 클라이언트와 서버가 커넥션을 맺었을때, 최대 유효한 시간을 지정할 수 있습니다.
     - `evictExpiredConnections()`는 만료된 커넥션을 풀링에서 제거합니다.
     - 커넥션 풀의 keep-alive 시간 설정이 주로 서버측에서 이루어집니다. 클라이언트 측에서는 커넥션 풀을 생성하고 관리하는데 있어서 keep-alive 설정을 제어할 수 있지만, 실제로 서버와의 TCP 연결이 언제 종료될지는 서버가 결정합니다.
