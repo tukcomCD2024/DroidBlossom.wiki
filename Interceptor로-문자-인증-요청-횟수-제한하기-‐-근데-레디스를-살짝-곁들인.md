@@ -55,6 +55,7 @@ postHandle 메소드와 마찬가지로 이 메소드는 체인의 각 인터셉
 <img width="861" alt="image" src="https://github.com/tukcomCD2024/DroidBlossom/assets/97604953/0b4d7d8d-60d2-4962-9558-9e1795b4b0fd">
 
 - redisTemplate를 주입받고 해쉬 타입으로 데이터를 넣고, 증가시키고, 가져옵니다.
+- 해쉬 타입으로 한 이유는 혹시 모를  확장성을 생각했습니다.
 - 요청을 할 때마다 사용자의 요청 횟수를 증가 시켜 줘야 하는데 이때, 키를 통해 delete하고, +1을 증가시켜 put을 해줄 수 있지만 increment를 통해 +1 씩 증가 시킬 수 있습니다. delete 하고 put을 하는 것은 호출 횟수가 증가하는 것도 문제지만 redis의 DEL 함수의 시간 복잡도가 O(N)이고 INCR 함수가 O(1)이기도 합니다.
 
 <img width="862" alt="image" src="https://github.com/tukcomCD2024/DroidBlossom/assets/97604953/075fe475-4407-4ff7-a752-f370b5298d0f">
