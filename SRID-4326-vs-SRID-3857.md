@@ -252,7 +252,6 @@ _SRID 4326_
 
 <img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/2f48778b-865a-470d-b9c0-d751b5e874b1 width=50% height=50%>
 <img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/817fb4cb-67d0-40ca-aeb0-e355036ff4ea width=50% height=50%>
-<img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/ab21684d-c37e-4030-adb7-ab4b5fd562c6 width=50% height=50%>
 <img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/254910fb-9859-429a-8423-78faec4797e4 width=50% height=50%>
 <img src=https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/722626b4-610c-4957-bc0e-1d3d41983304 width=50% height=50%>
 
