@@ -7,7 +7,7 @@
 <p><a href="https://velog.io/@junsu1222/Spring-Data-JPA%EC%97%90%EC%84%9C-FetchJoin-%EC%A3%BC%EC%9D%98-%EC%82%AC%ED%95%AD"><a href="https://velog.io/@junsu1222/Spring-Data-JPA%EC%97%90%EC%84%9C-FetchJoin-%EC%A3%BC%EC%9D%98-%EC%82%AC%ED%95%AD">Spring-Data-JPA에서-FetchJoin-주의-사항</a>
 
 
-- 개발 환경 : JAVA 17, Spring Boot 3.1.1, Spring Data JPA, Mysql 8.3.0, [[깃허브 주소]](https://github.com/tukcomCD2024/DroidBlossom)
+- 개발 환경 : JAVA 17, Spring Boot 3.1.1, Spring Data JPA, Mysql 8.3.0
 
 <h2>문제 상황</h2>
 <p>사용자의 추억이 담긴 ‘capsule’ 엔티티의 세부 정보를 조회해야 합니다. 다음은 응답을 해줘야할 데이터들입니다.</p>
