@@ -272,7 +272,7 @@ group_concat | 총 1회 쿼리 발생 (집계 함수 사용) | O
                 -&gt; Index lookup on i1_0 using fk_image_capsule_id (capsule_id=2)  (cost=3.15 rows=5) (actual time=0.033..0.0358 rows=5 loops=1)
             -&gt; Index lookup on v1_0 using fk_video_capsule_id (capsule_id=2)  (cost=0.27 rows=1) (actual time=0.0527..0.0538 rows=1 loops=5)
 </code></pre>
-<p><img src="https://prod-files-secure.s3.us-west-2.amazonaws.com/2376266c-5416-4897-b6dd-dd49a9865f0a/469e7736-b971-4456-8c52-2794c4ab1237/Untitled.png" alt="Untitled"></p>
+<p><img width="770" alt="image" src="https://github.com/tukcomCD2024/DroidBlossom/assets/97604953/de85730d-e4ea-4f75-b07c-d9c68c7636bd"></p>
 <ul>
 <li>설명</li>
 </ul>
