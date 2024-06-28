@@ -125,6 +125,7 @@ create spatial index location4326_location_idx on location4326(location);
 create spatial index location3857_location_idx on location3857(location);
 ```
 
+#### 데이터베이스 조회 시
 ```sql
 SET @g = 'POLYGON (( 37.52565696761596 127.0203875414764, 37.56839090772926 127.0203875414764, 37.52565696761596 127.07428645852356, 37.56839090772926 127.07428645852356, 37.52565696761596 127.0203875414764))'
 explain format=json SELECT id, name, ST_X(location) as x, ST_Y(location) as y
@@ -213,9 +214,9 @@ WHERE ST_Contains(ST_PolygonFromText(@g, 3857), location)
   }
 }
 ```
+SRID 3857을 이용했을 때는 지도 상에서 정사각형이 되지만 SRID 4326을 사용하면 더 큰 사각형이 만들어지므로 더 많은 레코드가 조회되는 SRID 4326에 비해 SRID 3857을 이용한 쿼리 성능이 좋습니다.
 
-같은 사각형으로 조정해서 쿼리를 날렸을 때 약 2배 정도 쿼리 코스트가 차이가 납니다. 만약 같은 사각형으로 조정하지 않으면 3배 정도 쿼리 코스트가 차이 납니다.
-
+#### 데이터베이스 삽입 시 
 아래와 같이 데이터를 삽입할 때는 SRID 3857의 성능이 SRID 4326 보다 약 2배 이상 빠릅니다.
 ![Screenshot from 2024-02-11 21-59-12](https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/31b0a180-4c26-4422-819a-f08b19f41e0d)
 ![Screenshot from 2024-02-11 21-56-20](https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/1575bbb0-e273-432b-8585-e0e56c25ee69)
