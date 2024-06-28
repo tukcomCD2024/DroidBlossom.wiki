@@ -131,15 +131,6 @@ explain format=json SELECT id, name, ST_X(location) as x, ST_Y(location) as y
         FROM location4326
         WHERE ST_Contains(ST_PolygonFromText(@g, 4326), location);
 
-set @g = 'POLYGON ((14139844.861481423 4512632.073033471, 14145844.861481423 4512632.073033471, 14145844.861481423 4518632.073033471, 14139844.861481423 4518632.073033471, 14139844.861481423 4512632.저희 팀은 어떤 좌표계를 쓸지 아직 정하진 못한 상태입니다. 나름의 장단점이 존재하여 고민이 되는 부분입니다.
-
-이외에도 좌표계 관련해서 찾아보고 연구할 부분이 많았습니다. 특히 도움이 많이 된 자료는 Real Mysql 1, 2편입니다. 좌표계 변환 관련해서는 GeoTools, JTS 라이브러리를 찾아봤습니다. 전체 코드는 여기 레포지토리 가시면 볼 수 있습니다. 예제 링크
-
- Add a custom footer
-￼
-Pages 2
-￼
-Home
 SRID 4326 vs SRID 3857
 1. SRID를 명시해야 합니다.
 2. Spatial Index는 필수로 걸어야 할 것 같습니다.
