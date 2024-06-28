@@ -217,7 +217,7 @@ WHERE ST_Contains(ST_PolygonFromText(@g, 3857), location)
 SRID 3857을 이용했을 때는 지도 상에서 정사각형이 되지만 SRID 4326을 사용하면 더 큰 사각형이 만들어지므로 더 많은 레코드가 조회되는 SRID 4326에 비해 SRID 3857을 이용한 쿼리 성능이 좋습니다.
 
 #### 데이터베이스 삽입 시 
-아래와 같이 데이터를 삽입할 때는 SRID 3857의 성능이 SRID 4326 보다 약 2배 이상 빠릅니다.
+아래와 같이 백만개의 데이터를 삽입할 때는 SRID 3857의 성능이 SRID 4326 보다 약 2배 이상 빠릅니다.
 ![Screenshot from 2024-02-11 21-59-12](https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/31b0a180-4c26-4422-819a-f08b19f41e0d)
 ![Screenshot from 2024-02-11 21-56-20](https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/1575bbb0-e273-432b-8585-e0e56c25ee69)
 
