@@ -131,18 +131,7 @@ explain format=json SELECT id, name, ST_X(location) as x, ST_Y(location) as y
         FROM location4326
         WHERE ST_Contains(ST_PolygonFromText(@g, 4326), location);
 
-SRID 4326 vs SRID 3857
-1. SRID를 명시해야 합니다.
-2. Spatial Index는 필수로 걸어야 할 것 같습니다.
-3. SRID 3857 vs SRID 4326 - 사각형을 구할 때 문제
-4. SRID 3857 vs SRID 4326 - 성능 문제
-DB에서 성능 체크
-애플리케이션에서 성능 체크
-테스트 결과
-최종 결과
- Add a custom sidebar
-Clone this wiki locally
-073033471))'
+set @g = 'POLYGON ((14139844.861481423 4512632.073033471, 14145844.861481423 4512632.073033471, 14145844.861481423 4518632.073033471, 14139844.861481423 4518632.073033471, 14139844.861481423 4512632.073033471))'
 explain format=json SELECT id, name, ST_X(location) as x, ST_Y(location) as y
 FROM location3857
 WHERE ST_Contains(ST_PolygonFromText(@g, 3857), location)
@@ -226,6 +215,10 @@ WHERE ST_Contains(ST_PolygonFromText(@g, 3857), location)
 ```
 
 같은 사각형으로 조정해서 쿼리를 날렸을 때 약 2배 정도 쿼리 코스트가 차이가 납니다. 만약 같은 사각형으로 조정하지 않으면 3배 정도 쿼리 코스트가 차이 납니다.
+
+아래와 같이 삽입시에도 성능 차이가 약 2배 이상 발생합니다
+![Screenshot from 2024-02-11 21-59-12](https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/31b0a180-4c26-4422-819a-f08b19f41e0d)
+![Screenshot from 2024-02-11 21-56-20](https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/1575bbb0-e273-432b-8585-e0e56c25ee69)
 
 ## 애플리케이션에서 성능 체크
 저희는 안드로이드에서 SRID 4326 좌표를 받아서 처리를 해야 합니다. 만약 SRID 3857을 처리해야 한다면 다음과 같은 방법으로 진행해야 합니다.
