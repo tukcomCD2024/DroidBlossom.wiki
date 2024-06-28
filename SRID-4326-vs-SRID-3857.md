@@ -216,7 +216,7 @@ WHERE ST_Contains(ST_PolygonFromText(@g, 3857), location)
 
 같은 사각형으로 조정해서 쿼리를 날렸을 때 약 2배 정도 쿼리 코스트가 차이가 납니다. 만약 같은 사각형으로 조정하지 않으면 3배 정도 쿼리 코스트가 차이 납니다.
 
-아래와 같이 삽입시에도 성능 차이가 약 2배 이상 발생합니다
+아래와 같이 데이터를 삽입할 때는 SRID 3857의 성능이 SRID 4326 보다 약 2배 이상 빠릅니다.
 ![Screenshot from 2024-02-11 21-59-12](https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/31b0a180-4c26-4422-819a-f08b19f41e0d)
 ![Screenshot from 2024-02-11 21-56-20](https://github.com/tukcomCD2024/DroidBlossom/assets/68144059/1575bbb0-e273-432b-8585-e0e56c25ee69)
 
