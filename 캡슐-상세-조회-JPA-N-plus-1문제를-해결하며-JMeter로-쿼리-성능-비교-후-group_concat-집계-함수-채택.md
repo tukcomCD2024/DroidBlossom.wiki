@@ -15,40 +15,49 @@
 @Builder
 public record SecretCapsuleDetailResponse(
 
-    @Schema(description = &quot;캡슐 스킨 url&quot;)
+    @Schema(description = "캡슐 스킨 url")
     String capsuleSkinUrl,
 
-    @Schema(description = &quot;개봉일&quot;)
+    @Schema(description = "개봉일")
     ZonedDateTime dueDate,
 
-    @Schema(description = &quot;생성자 닉네임&quot;)
+    @Schema(description = "생성자 닉네임")
     String nickname,
 
-    @Schema(description = &quot;생성자 프로필 url&quot;)
+    @Schema(description = "생성자 프로필 url")
     String profileUrl,
 
-    @Schema(description = &quot;생성일&quot;)
+    @Schema(description = "생성일")
     ZonedDateTime createdDate,
 
-    @Schema(description = &quot;캡슐 생성 주소&quot;)
+    @Schema(description = "캡슐 위도 좌표")
+    Double latitude,
+
+    @Schema(description = "캡슐 경도 좌표")
+    Double longitude,
+
+    @Schema(description = "캡슐 생성 주소")
     String address,
 
-    @Schema(description = &quot;제목&quot;)
+    @Schema(description = "캡슐 생성 도로 이름")
+    String roadName,
+
+    @Schema(description = "제목")
     String title,
 
-    @Schema(description = &quot;내용&quot;)
+    @Schema(description = "내용")
     String content,
 
-    @Schema(description = &quot;이미지 url들&quot;)
-    List&lt;String&gt; imageUrls,
+    @Schema(description = "이미지 url들")
+    List<String> imageUrls,
 
-    @Schema(description = &quot;비디오 url들&quot;)
-    List&lt;String&gt; videoUrls,
+    @Schema(description = "비디오 url들")
+    List<String> videoUrls,
 
-    @Schema(description = &quot;개봉 여부&quot;)
+    @Schema(description = "개봉 여부")
     Boolean isOpened,
 
-    @Schema(description = &quot;캡슐 타입&quot;)
+    @Schema(description = "캡슐 타입")
     CapsuleType capsuleType
 ) {
 
